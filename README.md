@@ -1,10 +1,10 @@
 # Zippopotamus
 
-Swift client for the public [Zippopotam.us](https://zippopotam.us) postal code API.
+Swift client for the [Zippopotam.us](https://zippopotam.us) postal code API.
 
 ## Features
 - Async/await API using `URLSession`.
-- Codable models for postal-code and city lookups.
+- Codable models for postal-code, city, and nearby lookups.
 - Dependency-injectable HTTP client for testing.
 
 ## Requirements
@@ -38,6 +38,10 @@ print(lookup.places.first?.name ?? "Unknown") // Beverly Hills
 // City -> postal codes
 let city = try await client.lookupPostalCodes(country: "US", state: "MA", city: "Belmont")
 print(city.places.map(\.postCode))
+
+// Nearby postal codes
+let nearby = try await client.lookupNearbyPostalCodes(country: "US", postalCode: "90210")
+print(nearby.nearby.first?.postCode)
 ```
 
 ## Notes

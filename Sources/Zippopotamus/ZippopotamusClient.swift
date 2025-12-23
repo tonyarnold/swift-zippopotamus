@@ -31,6 +31,24 @@ public struct ZippopotamusClient: Sendable {
         return try await fetch(url: url, as: PostalCodeLookup.self)
     }
 
+    /// Lists nearby postal codes for a given postal code.
+    /// - Parameters:
+    ///   - country: ISO 3166-1 alpha-2 country code.
+    ///   - postalCode: The postal code to search around.
+    /// - Returns: Nearby postal codes with their places and distance.
+    public func lookupNearbyPostalCodes(
+        country: CountryCode,
+        postalCode: String
+    ) async throws -> NearbyLookup {
+        let url =
+            baseURL
+            .appending(path: "nearby")
+            .appending(path: country.rawValue)
+            .appending(path: postalCode)
+
+        return try await fetch(url: url, as: NearbyLookup.self)
+    }
+
     /// Lists postal codes for a given state and city.
     /// - Parameters:
     ///   - country: ISO 3166-1 alpha-2 country code.

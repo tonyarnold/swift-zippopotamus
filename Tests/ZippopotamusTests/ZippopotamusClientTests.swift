@@ -80,21 +80,21 @@ struct ZippopotamusClientTests {
     @Test func lookupBuildsLowercasedCountryPath() async throws {
         let capture = PathCapture()
         let json = #"""
+        {
+          "post code": "01001",
+          "country": "United States",
+          "country abbreviation": "US",
+          "places": [
             {
-              "post code": "01001",
-              "country": "United States",
-              "country abbreviation": "US",
-              "places": [
-                {
-                  "place name": "Agawam",
-                  "longitude": "-72.6227",
-                  "state": "Massachusetts",
-                  "state abbreviation": "MA",
-                  "latitude": "42.0626"
-                }
-              ]
+              "place name": "Agawam",
+              "longitude": "-72.6227",
+              "state": "Massachusetts",
+              "state abbreviation": "MA",
+              "latitude": "42.0626"
             }
-            """#.data(using: .utf8)!
+          ]
+        }
+        """#.data(using: .utf8)!
 
         let mock = MockHTTPClient { request in
             await capture.store(request.url?.path ?? "")
@@ -112,6 +112,40 @@ struct ZippopotamusClientTests {
 
         let capturedPath = await capture.value
         #expect(capturedPath == "/us/01001")
+    }
+
+    @Test func nearbyLookupDecodesResponse() async throws {
+        let json = #"""
+        {
+          "near latitude": 34.0901,
+          "near longitude": -118.4065,
+          "nearby": [
+            {
+              "place name": "West Hollywood",
+              "state": "California",
+              "state abbreviation": "CA",
+              "post code": "90069",
+              "distance": 1.58
+            }
+          ]
+        }
+        """#.data(using: .utf8)!
+
+        let mock = MockHTTPClient { request in
+            let response = HTTPURLResponse(
+                url: request.url!,
+                statusCode: 200,
+                httpVersion: nil,
+                headerFields: [:]
+            )!
+            return (json, response)
+        }
+
+        let client = ZippopotamusClient(session: mock)
+        let result = try await client.lookupNearbyPostalCodes(country: "US", postalCode: "90210")
+
+        #expect(result.nearby.first?.postCode == "90069")
+        #expect(result.nearLatitude == 34.0901)
     }
 
     @Test func propagatesHTTPErrorStatus() async {
